@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Myanmar Conflict Dashboard</title>
+  <meta name="description" content="Daily ground-level conflict analysis dashboard for Myanmar — instability indicators, situation summaries, and escalation alerts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* Myanmar Conflict Dashboard — Styles */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-base:       #0d1117;
+  --bg-card:       #161b22;
+  --bg-card-hover: #1c2128;
+  --border:        #30363d;
+  --text-primary:  #e6edf3;
+  --text-secondary:#8b949e;
+  --text-muted:    #484f58;
+
+  --stable:   #2ea043;
+  --elevated: #d29922;
+  --high:     #e07b25;
+  --critical: #da3633;
+
+  --score-1: #2ea043;
+  --score-2: #57ab69;
+  --score-3: #d29922;
+  --score-4: #e07b25;
+  --score-5: #da3633;
+
+  --accent:  #388bfd;
+  --radius:  8px;
+  --shadow:  0 1px 6px rgba(0,0,0,.5);
+}
+
+html { font-size: 15px; }
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+}
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  text-decoration: none;
+}
+.header-brand .flag { font-size: 1.4rem; }
+.header-brand h1 {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: .01em;
+}
+.header-brand span {
+  font-size: .75rem;
+  color: var(--text-secondary);
+  display: block;
+  font-weight: 400;
+}
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: .8rem;
+  color: var(--text-secondary);
+}
+.pulse-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--critical);
+  display: inline-block;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: .4; transform: scale(.7); }
+}
+
+/* ── LAYOUT ── */
+.container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+/* ── DATE NAV ── */
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.date-nav label { font-size: .8rem; color: var(--text-secondary); }
+.date-tab {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: .35rem .85rem;
+  border-radius: 20px;
+  font-size: .8rem;
+  cursor: pointer;
+  transition: all .15s;
+}
+.date-tab:hover { border-color: var(--accent); color: var(--text-primary); }
+.date-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ── UNREST BANNER ── */
+.unrest-banner {
+  border-radius: var(--radius);
+  padding: 1.1rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  border-left: 5px solid;
+}
+.unrest-banner.stable   { background: rgba(46,160,67,.12);  border-color: var(--stable);   }
+.unrest-banner.elevated { background: rgba(210,153,34,.12); border-color: var(--elevated); }
+.unrest-banner.high     { background: rgba(224,123,37,.12); border-color: var(--high);     }
+.unrest-banner.critical { background: rgba(218,54,51,.12);  border-color: var(--critical); }
+
+.unrest-badge {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: .03em;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.unrest-badge .emoji { font-size: 1.6rem; }
+.unrest-banner.stable   .unrest-badge { color: var(--stable);   }
+.unrest-banner.elevated .unrest-badge { color: var(--elevated); }
+.unrest-banner.high     .unrest-badge { color: var(--high);     }
+.unrest-banner.critical .unrest-badge { color: var(--critical); }
+
+.unrest-meta { font-size: .8rem; color: var(--text-secondary); text-align: right; }
+.unrest-meta strong { color: var(--text-primary); }
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.col-span-2 { grid-column: span 2; }
+
+@media (max-width: 900px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .col-span-2 { grid-column: span 1; }
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-header {
+  padding: .85rem 1.1rem .65rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.card-header h2 {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.card-header .icon { font-size: 1rem; }
+.card-body { padding: 1.1rem; }
+
+/* ── SUMMARY ── */
+.summary-text {
+  font-size: .88rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+/* ── ESCALATION ALERT ── */
+.alert-card {
+  border: 1px solid var(--critical);
+  background: rgba(218,54,51,.08);
+}
+.alert-card .card-header { border-color: rgba(218,54,51,.3); }
+.alert-headline {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--critical);
+  margin-bottom: .5rem;
+}
+.alert-detail {
+  font-size: .86rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ── INDICATORS ── */
+.indicator-list { display: flex; flex-direction: column; gap: .85rem; }
+.indicator-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .3rem;
+}
+.indicator-label {
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.indicator-desc {
+  font-size: .72rem;
+  color: var(--text-muted);
+}
+.score-badge {
+  font-size: .78rem;
+  font-weight: 700;
+  padding: .15rem .55rem;
+  border-radius: 20px;
+  min-width: 34px;
+  text-align: center;
+}
+.score-1 { background: rgba(46,160,67,.2);  color: var(--score-1); }
+.score-2 { background: rgba(87,171,105,.2); color: var(--score-2); }
+.score-3 { background: rgba(210,153,34,.2); color: var(--score-3); }
+.score-4 { background: rgba(224,123,37,.2); color: var(--score-4); }
+.score-5 { background: rgba(218,54,51,.2);  color: var(--score-5); }
+
+.bar-track {
+  height: 6px;
+  background: var(--bg-base);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: .3rem;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .6s ease;
+}
+.fill-1 { background: var(--score-1); width: 20%; }
+.fill-2 { background: var(--score-2); width: 40%; }
+.fill-3 { background: var(--score-3); width: 60%; }
+.fill-4 { background: var(--score-4); width: 80%; }
+.fill-5 { background: var(--score-5); width: 100%; }
+
+.indicator-note {
+  font-size: .75rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-top: .15rem;
+}
+.indicator-note:hover { color: var(--text-secondary); }
+.indicator-divider { border: none; border-top: 1px solid var(--border); margin-top: .85rem; }
+
+/* ── CHARTS ── */
+.chart-wrap  { position: relative; height: 300px; }
+.trend-wrap  { position: relative; height: 220px; }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+@media (max-width: 700px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .9rem 1rem;
+  text-align: center;
+}
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+.stat-label {
+  font-size: .72rem;
+  color: var(--text-secondary);
+  margin-top: .2rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.stat-sub {
+  font-size: .7rem;
+  color: var(--text-muted);
+  margin-top: .15rem;
+}
+
+/* ── SOURCES ── */
+.sources-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+.source-tag {
+  font-size: .75rem;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: .25rem .75rem;
+  color: var(--accent);
+  text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+.source-tag:hover { background: rgba(56,139,253,.1); border-color: var(--accent); }
+
+/* ── UPDATE GUIDE ── */
+.update-guide {
+  font-size: .8rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+.update-guide code {
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .1rem .4rem;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: .78rem;
+  color: #79c0ff;
+}
+.update-guide ol { padding-left: 1.2rem; }
+.update-guide li { margin-bottom: .35rem; }
+
+/* ── FOOTER ── */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  text-align: center;
+  font-size: .75rem;
+  color: var(--text-muted);
+  margin-top: 2rem;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-brand">
+      <span class="flag">🇲🇲</span>
+      <div>
+        <h1>Myanmar Conflict Dashboard</h1>
+        <span>Ground-level reality monitor · Nation-wide</span>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="pulse-dot"></span>
+      <span id="header-date">Loading…</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div class="date-nav">
+      <label>Report date:</label>
+      <div id="date-nav"></div>
+    </div>
+
+    <div class="stats-row" id="stats-row"></div>
+
+    <div id="unrest-banner" class="unrest-banner critical"></div>
+
+    <div class="grid-2" style="margin-top:1.25rem;">
+      <div class="card">
+        <div class="card-header"><span class="icon">📋</span><h2>Situation Summary</h2></div>
+        <div class="card-body"><p id="summary-text" class="summary-text">Loading…</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="card alert-card">
+          <div class="card-header"><span class="icon">🚨</span><h2>48-Hour Escalation Flag</h2></div>
+          <div class="card-body">
+            <div id="alert-headline" class="alert-headline"></div>
+            <p id="alert-detail" class="alert-detail"></p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="icon">📡</span><h2>Instability Radar</h2></div>
+          <div class="card-body"><div class="chart-wrap"><canvas id="radar-chart"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:1.25rem;">
+      <div class="card">
+        <div class="card-header"><span class="icon">📊</span><h2>Instability Indicators</h2></div>
+        <div class="card-body"><div id="indicator-list" class="indicator-list"></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="card">
+          <div class="card-header"><span class="icon">📈</span><h2>Historical Trend</h2></div>
+          <div class="card-body"><div class="trend-wrap" id="trend-wrap"><canvas id="trend-chart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="icon">🔢</span><h2>Score Scale</h2></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:.5rem;">
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-1">1</span><span style="font-size:.8rem;color:var(--text-secondary);">Minimal / baseline — no significant activity</span></div>
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-2">2</span><span style="font-size:.8rem;color:var(--text-secondary);">Low — isolated incidents, contained</span></div>
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-3">3</span><span style="font-size:.8rem;color:var(--text-secondary);">Moderate — noticeable, spreading</span></div>
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-4">4</span><span style="font-size:.8rem;color:var(--text-secondary);">High — widespread, significant impact</span></div>
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-5">5</span><span style="font-size:.8rem;color:var(--text-secondary);">Severe / crisis — mass-scale, acute</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:1.25rem;">
+      <div class="card">
+        <div class="card-header"><span class="icon">🔗</span><h2>Sources</h2></div>
+        <div class="card-body"><div id="sources-grid" class="sources-grid"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="icon">🔄</span><h2>How to Add a Daily Update</h2></div>
+        <div class="card-body">
+          <div class="update-guide">
+            <ol>
+              <li>Open this file in a text editor</li>
+              <li>Find the <code>REPORTS</code> array near the bottom of the <code>&lt;script&gt;</code> block</li>
+              <li>Copy the template comment, fill in <code>date</code>, <code>label</code>, <code>unrestLevel</code>, <code>summary</code>, all 7 <code>indicators</code> (score 1–5 + note), <code>escalationFlag</code>, and <code>sources</code></li>
+              <li>Paste it as the <strong>first element</strong> of <code>REPORTS</code></li>
+              <li>Save and refresh — the dashboard auto-updates</li>
+            </ol>
+            <br/>
+            <strong>Unrest levels:</strong>
+            <code>stable</code> | <code>elevated</code> | <code>high</code> | <code>critical</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    Myanmar Conflict Dashboard · For conflict analysis and humanitarian monitoring purposes only ·
+    Sources: Irrawaddy, Myanmar Now, RFA, Al Jazeera, HRW, IOM, UN OCHA, ACLED, Crisis Group
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<script>
+// ── REPORT DATA ──────────────────────────────────────────────────────────────
+// To add a daily report: copy the object below, update all fields,
+// and paste it as the FIRST element of the REPORTS array.
+
+const REPORTS = [
+  {
+    date: "2026-04-22",
+    label: "22 April 2026",
+    unrestLevel: "critical", // stable | elevated | high | critical
+    summary: `Myanmar's multi-front civil war entered a new political phase as coup leader Min Aung Hlaing was sworn in as president on 10 April 2026, following a pro-military parliament election on 3 April—widely condemned by resistance groups and international observers as a legitimacy ploy. He simultaneously stepped down as Commander-in-Chief; former spymaster Ye Win Oo was installed as the new military chief, signaling a junta command restructure.
+
+On the ground, fighting continued without seasonal pause through the Thingyan New Year festival. The Arakan Army and allied resistance forces resumed assaults on the junta's Nat Yay Kan hilltop base in Magwe Region's Padan Township, drawing retaliatory heavy artillery barrages and airstrikes on surrounding villages. In Tanintharyi Region, a junta airstrike killed six civilians—including three children (two 11-year-olds and a 6-year-old)—confirmed by the Karen National Union. A bomb struck a military compound in North Dagon Township, Yangon, injuring two soldiers.
+
+In a significant political-military development, the Kokang MNDAA began withdrawing from Lashio—the largest city in northern Shan State captured in late 2025—raising immediate concerns of a power vacuum and inter-group conflict. Displacement remains at crisis scale: 3.6–5.2 million people are internally displaced, with Sagaing Region alone accounting for 1.26 million IDPs. Communications blackouts persist across 138+ townships, with Chinese technical assistance enabling junta digital surveillance. EU sanctions were renewed until 30 April 2026 and are under review for extension. ACLED estimates 96,000+ deaths since 2021; the junta controls less than half of national territory.`,
+    indicators: [
+      { key:"military",      label:"Military Activity",            description:"Airstrikes, offensives, checkpoints",  score:5, note:"Airstrikes in Tanintharyi killed 6 civilians incl. 3 children; Arakan Army assaults on Magwe junta base; Yangon bomb attack on military compound." },
+      { key:"displacement",  label:"Civilian Displacement",        description:"IDP movements, border crossings",      score:5, note:"3.6–5.2M IDPs nationwide; Sagaing alone holds 1.26M. Thingyan festival period offered no respite—civilians continued fleeing active combat zones." },
+      { key:"economic",      label:"Economic Stress",              description:"Currency, fuel, food prices",          score:4, note:"Kyat remains under severe pressure; EU sanctions renewed; cash-strapped civilians selling personal data; telecom blackouts strangling commerce." },
+      { key:"information",   label:"Information Suppression",      description:"Internet cuts, journalist arrests",    score:4, note:"138+ townships under communications blackout. Chinese-assisted digital surveillance active. Independent media operating in exile with severe access constraints." },
+      { key:"armed_groups",  label:"Armed Group Activity",         description:"EAO advances, ceasefires, defections", score:4, note:"MNDAA withdrawing from Lashio (power vacuum risk); Arakan Army pressing in Magwe; PDF operations in Sagaing and Bago. Junta controls <50% of territory." },
+      { key:"protest",       label:"Protest / Civil Disobedience", description:"CDM, strikes, public dissent",         score:3, note:"Civil Disobedience Movement ongoing but suppressed. Limited public protest visibility due to information blackouts and repression. Underground networks active." },
+      { key:"international", label:"International Response",       description:"Sanctions, statements, aid access",    score:3, note:"EU sanctions renewed until 30 April under review. UN Secretary-General statements on 5-year coup anniversary. Humanitarian aid access severely restricted. ASEAN engagement minimal." }
+    ],
+    escalationFlag: {
+      headline: "MNDAA Withdrawal from Lashio — Imminent Power Vacuum",
+      detail: "The Kokang MNDAA's pullback from Lashio, northern Shan State's commercial and military hub, creates a contested space that multiple armed factions—including rival EAOs and junta forces—are positioned to fill. Inter-group fighting for control of the city, with its strategic road and communications infrastructure, is likely within 48–72 hours and could trigger a fresh displacement wave affecting tens of thousands."
+    },
+    sources: [
+      { label:"Myanmar Now",                         url:"https://myanmar-now.org/en/" },
+      { label:"Irrawaddy",                           url:"https://irrawaddy.com" },
+      { label:"Al Jazeera – Min Aung Hlaing Sworn In", url:"https://www.aljazeera.com/news/2026/4/10/myanmars-coup-leader-min-aung-hlaing-sworn-in-as-president" },
+      { label:"Al Jazeera – Myanmar Airstrikes",     url:"https://www.aljazeera.com/news/2026/2/25/military-government-air-strikes-kill-17-in-western-myanmar-state" },
+      { label:"HRW World Report 2026: Myanmar",      url:"https://www.hrw.org/world-report/2026/country-chapters/myanmar" },
+      { label:"ACLED – Myanmar Resistance Groups",   url:"https://acleddata.com/report/between-cooperation-and-competition-struggle-resistance-groups-myanmar" },
+      { label:"IOM Myanmar Crisis Response Plan 2026", url:"https://crisisresponse.iom.int/response/myanmar-crisis-response-plan-2026" },
+      { label:"UN News – Myanmar 5-Year Anniversary", url:"https://news.un.org/en/story/2026/01/1166866" },
+      { label:"EU Council – Myanmar Sanctions",      url:"https://www.consilium.europa.eu/en/press/press-releases/2025/04/25/myanmar-eu-restrictive-measures-renewed-until-30-april-2026/" },
+      { label:"Myanmar Peace Monitor Mar 2026",      url:"https://mmpeacemonitor.org/en/monthly-dashboard/myanmar-armed-conflict-dashboard-march-2026/" },
+      { label:"Crisis Group – Recalibrating Diplomacy", url:"https://www.crisisgroup.org/sites/default/files/2026-03/wl26-myanmar-25iii26.pdf" },
+      { label:"DefCon Level – Myanmar Civil War 2026", url:"https://www.defconlevel.com/myanmar-civil-war" }
+    ]
+  }
+  // ── TEMPLATE FOR NEXT DAILY UPDATE (uncomment, fill in, paste above) ──
+  // ,{
+  //   date: "2026-04-23",
+  //   label: "23 April 2026",
+  //   unrestLevel: "critical",
+  //   summary: ``,
+  //   indicators: [
+  //     { key:"military",      label:"Military Activity",            description:"Airstrikes, offensives, checkpoints",  score:5, note:"" },
+  //     { key:"displacement",  label:"Civilian Displacement",        description:"IDP movements, border crossings",      score:5, note:"" },
+  //     { key:"economic",      label:"Economic Stress",              description:"Currency, fuel, food prices",          score:4, note:"" },
+  //     { key:"information",   label:"Information Suppression",      description:"Internet cuts, journalist arrests",    score:4, note:"" },
+  //     { key:"armed_groups",  label:"Armed Group Activity",         description:"EAO advances, ceasefires, defections", score:4, note:"" },
+  //     { key:"protest",       label:"Protest / Civil Disobedience", description:"CDM, strikes, public dissent",         score:3, note:"" },
+  //     { key:"international", label:"International Response",       description:"Sanctions, statements, aid access",    score:3, note:"" }
+  //   ],
+  //   escalationFlag: { headline:"", detail:"" },
+  //   sources: []
+  // }
+];
+
+// ── DASHBOARD LOGIC ──────────────────────────────────────────────────────────
+(function () {
+  'use strict';
+
+  const UNREST_CONFIG = {
+    stable:   { emoji:'🟢', label:'STABLE',   cls:'stable'   },
+    elevated: { emoji:'🟡', label:'ELEVATED',  cls:'elevated' },
+    high:     { emoji:'🟠', label:'HIGH',      cls:'high'     },
+    critical: { emoji:'🔴', label:'CRITICAL',  cls:'critical' },
+  };
+
+  const KEY_STATS = [
+    { value:'5.2M',  label:'Internally Displaced',  sub:'UNHCR / IOM 2026'    },
+    { value:'96K+',  label:'Conflict Deaths',        sub:'ACLED since 2021'    },
+    { value:'<50%',  label:'Junta-Held Territory',   sub:'IISS March 2026'     },
+    { value:'138+',  label:'Townships Blacked Out',  sub:'Telecom / Athan'     },
+  ];
+
+  let radarChart = null;
+  let trendChart = null;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    buildStats();
+    buildDateNav();
+    renderReport(0);
+    buildTrendChart();
+  });
+
+  function buildStats() {
+    var row = document.getElementById('stats-row');
+    KEY_STATS.forEach(function (s) {
+      var d = document.createElement('div');
+      d.className = 'stat-card';
+      d.innerHTML = '<div class="stat-value">' + s.value + '</div>' +
+                    '<div class="stat-label">' + s.label + '</div>' +
+                    '<div class="stat-sub">'   + s.sub   + '</div>';
+      row.appendChild(d);
+    });
+  }
+
+  function buildDateNav() {
+    var nav = document.getElementById('date-nav');
+    REPORTS.forEach(function (r, i) {
+      var btn = document.createElement('button');
+      btn.className = 'date-tab' + (i === 0 ? ' active' : '');
+      btn.textContent = r.label;
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.date-tab').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderReport(i);
+      });
+      nav.appendChild(btn);
+    });
+  }
+
+  function renderReport(idx) {
+    var r   = REPORTS[idx];
+    var cfg = UNREST_CONFIG[r.unrestLevel];
+
+    // Banner
+    var banner = document.getElementById('unrest-banner');
+    banner.className = 'unrest-banner ' + cfg.cls;
+    banner.innerHTML =
+      '<div><div class="unrest-badge"><span class="emoji">' + cfg.emoji + '</span> OVERALL UNREST: ' + cfg.label + '</div></div>' +
+      '<div class="unrest-meta">Report date: <strong>' + r.label + '</strong></div>';
+
+    // Header
+    document.getElementById('header-date').textContent = 'Updated ' + r.label;
+
+    // Summary
+    document.getElementById('summary-text').textContent = r.summary;
+
+    // Escalation
+    document.getElementById('alert-headline').textContent = '⚡ ' + r.escalationFlag.headline;
+    document.getElementById('alert-detail').textContent   = r.escalationFlag.detail;
+
+    // Indicators
+    var list = document.getElementById('indicator-list');
+    list.innerHTML = '';
+    r.indicators.forEach(function (ind, i) {
+      var item = document.createElement('div');
+      item.className = 'indicator-item';
+      item.innerHTML =
+        '<div class="indicator-top">' +
+          '<div><div class="indicator-label">' + ind.label + '</div>' +
+          '<div class="indicator-desc">' + ind.description + '</div></div>' +
+          '<span class="score-badge score-' + ind.score + '">' + ind.score + ' / 5</span>' +
+        '</div>' +
+        '<div class="bar-track"><div class="bar-fill fill-' + ind.score + '"></div></div>' +
+        '<div class="indicator-note">' + ind.note + '</div>' +
+        (i < r.indicators.length - 1 ? '<hr class="indicator-divider">' : '');
+      list.appendChild(item);
+    });
+
+    // Radar
+    var rctx = document.getElementById('radar-chart').getContext('2d');
+    if (radarChart) radarChart.destroy();
+    radarChart = new Chart(rctx, {
+      type: 'radar',
+      data: {
+        labels: r.indicators.map(function (i) { return i.label; }),
+        datasets: [{
+          label: 'Instability Score',
+          data:  r.indicators.map(function (i) { return i.score; }),
+          borderColor: 'rgba(218,54,51,0.9)',
+          backgroundColor: 'rgba(218,54,51,0.15)',
+          pointBackgroundColor: 'rgba(218,54,51,0.9)',
+          pointBorderColor: '#161b22',
+          pointRadius: 4,
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { r: {
+          min: 0, max: 5,
+          ticks:       { stepSize:1, color:'#484f58', backdropColor:'transparent', font:{size:10} },
+          grid:        { color:'#30363d' },
+          angleLines:  { color:'#30363d' },
+          pointLabels: { color:'#8b949e', font:{size:11} },
+        }},
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor:'#1c2128', borderColor:'#30363d', borderWidth:1, titleColor:'#e6edf3', bodyColor:'#8b949e' }
+        }
+      }
+    });
+
+    // Sources
+    var grid = document.getElementById('sources-grid');
+    grid.innerHTML = '';
+    r.sources.forEach(function (s) {
+      var a = document.createElement('a');
+      a.className = 'source-tag';
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = s.label;
+      grid.appendChild(a);
+    });
+  }
+
+  function buildTrendChart() {
+    var wrap = document.getElementById('trend-wrap');
+    if (REPORTS.length < 2) {
+      wrap.innerHTML = '<p style="color:var(--text-muted);font-size:.8rem;text-align:center;padding-top:3rem;">Trend chart available after 2+ daily reports are logged.</p>';
+      return;
+    }
+    var reversed = REPORTS.slice().reverse();
+    var labels   = reversed.map(function (r) { return r.label; });
+    var keys     = reversed[0].indicators.map(function (i) { return i.key; });
+    var colors   = ['#388bfd','#da3633','#d29922','#2ea043','#a371f7','#79c0ff','#e07b25'];
+
+    var datasets = keys.map(function (key, ki) {
+      var ind = REPORTS[0].indicators.find(function (i) { return i.key === key; });
+      return {
+        label: ind ? ind.label : key,
+        data: reversed.map(function (r) {
+          var f = r.indicators.find(function (i) { return i.key === key; });
+          return f ? f.score : null;
+        }),
+        borderColor: colors[ki % colors.length],
+        backgroundColor: 'transparent',
+        tension: 0.3, pointRadius: 3, borderWidth: 1.5,
+      };
+    });
+
+    var tctx = document.getElementById('trend-chart').getContext('2d');
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(tctx, {
+      type: 'line',
+      data: { labels: labels, datasets: datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { ticks:{ color:'#8b949e', font:{size:10} }, grid:{ color:'#30363d' } },
+          y: { min:0, max:5, ticks:{ color:'#8b949e', font:{size:10}, stepSize:1 }, grid:{ color:'#30363d' } }
+        },
+        plugins: {
+          legend: { display:true, labels:{ color:'#8b949e', font:{size:10}, boxWidth:12 } },
+          tooltip: { backgroundColor:'#1c2128', borderColor:'#30363d', borderWidth:1, titleColor:'#e6edf3', bodyColor:'#8b949e' }
+        }
+      }
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
