@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Myanmar Conflict Dashboard</title>
+  <meta name="description" content="Daily ground-level conflict analysis dashboard for Myanmar — instability indicators, situation summaries, and escalation alerts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-brand">
+      <span class="flag">🇲🇲</span>
+      <div>
+        <h1>Myanmar Conflict Dashboard</h1>
+        <span>Ground-level reality monitor · Nation-wide</span>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="pulse-dot"></span>
+      <span id="header-date">Loading…</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="date-nav">
+      <label>Report date:</label>
+      <div id="date-nav"></div>
+    </div>
+    <div class="stats-row" id="stats-row"></div>
+    <div id="unrest-banner" class="unrest-banner critical"></div>
+
+    <div class="grid-2" style="margin-top:1.25rem;">
+      <div class="card">
+        <div class="card-header"><span class="icon">📋</span><h2>Situation Summary</h2></div>
+        <div class="card-body"><p id="summary-text" class="summary-text">Loading…</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="card alert-card">
+          <div class="card-header"><span class="icon">🚨</span><h2>48-Hour Escalation Flag</h2></div>
+          <div class="card-body">
+            <div id="alert-headline" class="alert-headline"></div>
+            <p id="alert-detail" class="alert-detail"></p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="icon">📡</span><h2>Instability Radar</h2></div>
+          <div class="card-body"><div class="chart-wrap"><canvas id="radar-chart"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:1.25rem;">
+      <div class="card">
+        <div class="card-header"><span class="icon">📊</span><h2>Instability Indicators</h2></div>
+        <div class="card-body"><div id="indicator-list" class="indicator-list"></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="card">
+          <div class="card-header"><span class="icon">📈</span><h2>Historical Trend</h2></div>
+          <div class="card-body"><div class="trend-wrap" id="trend-wrap"><canvas id="trend-chart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="icon">🔢</span><h2>Score Scale</h2></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:.5rem;">
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-1">1</span><span style="font-size:.8rem;color:var(--text-secondary);">Minimal / baseline</span></div>
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-2">2</span><span style="font-size:.8rem;color:var(--text-secondary);">Low — isolated incidents</span></div>
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-3">3</span><span style="font-size:.8rem;color:var(--text-secondary);">Moderate — noticeable, spreading</span></div>
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-4">4</span><span style="font-size:.8rem;color:var(--text-secondary);">High — widespread</span></div>
+            <div style="display:flex;align-items:center;gap:.6rem;"><span class="score-badge score-5">5</span><span style="font-size:.8rem;color:var(--text-secondary);">Severe / crisis</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:1.25rem;">
+      <div class="card">
+        <div class="card-header"><span class="icon">🔗</span><h2>Sources</h2></div>
+        <div class="card-body"><div id="sources-grid" class="sources-grid"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="icon">🔄</span><h2>How to Add a Daily Update</h2></div>
+        <div class="card-body">
+          <div class="update-guide">
+            <ol>
+              <li>Open <code>data/reports.js</code></li>
+              <li>Copy the template comment at the bottom of <code>REPORTS</code></li>
+              <li>Fill in date, label, unrestLevel, summary, all 7 indicators, escalationFlag, sources</li>
+              <li>Paste as the <strong>first element</strong> of the <code>REPORTS</code> array</li>
+              <li>Save and refresh — the dashboard auto-updates</li>
+            </ol>
+            <br/>
+            <strong>Unrest levels:</strong> <code>stable</code> | <code>elevated</code> | <code>high</code> | <code>critical</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Myanmar Conflict Dashboard · For conflict analysis and humanitarian monitoring purposes only ·
+    Sources: Irrawaddy, Myanmar Now, RFA, Al Jazeera, HRW, IOM, UN OCHA, ACLED, Crisis Group
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="data/reports.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
